@@ -1,0 +1,1323 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "./tokens.css";
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-ui);
+    background-color: transparent;
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  .lucide {
+    display: block;
+    flex: 0 0 auto;
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  input,
+  textarea,
+  select,
+  .selectable {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+}
+
+@layer components {
+  /* Transparent Desktop Shadow Stage (replaces Windows 11 DWM ghost double-frame!) */
+  :root {
+    --stage-top: 0px;
+    --stage-right: 0px;
+    --stage-bottom: 0px;
+    --stage-left: 0px;
+    --stage-radius: 0px;
+    --mobile-dock-space: 0px;
+    --app-viewport-height: 100vh;
+  }
+
+  html[data-mobile-platform="true"] {
+    --mobile-dock-space: calc(72px + env(safe-area-inset-bottom, 0px));
+    -webkit-touch-callout: none;
+  }
+
+  html[data-mobile-platform="true"] button,
+  html[data-mobile-platform="true"] nav,
+  html[data-mobile-platform="true"] header,
+  html[data-mobile-platform="true"] [role="tab"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  html[data-mobile-platform="true"] input,
+  html[data-mobile-platform="true"] textarea,
+  html[data-mobile-platform="true"] select,
+  html[data-mobile-platform="true"] .selectable {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  @media (max-width: 767px) {
+    :root {
+      --mobile-dock-space: calc(72px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  :root[data-desktop-framed="true"] {
+    /* Generous transparent shadow gutter (> 1.5x shadow blur reach) so box-shadow fades to pure 0% alpha before HWND edge */
+    --stage-top: 24px;
+    --stage-right: 32px;
+    --stage-bottom: 40px;
+    --stage-left: 32px;
+    --stage-radius: var(--radius-window);
+  }
+
+  .aether-desktop-stage {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    padding: var(--stage-top) var(--stage-right) var(--stage-bottom) var(--stage-left);
+  }
+
+  .aether-modal-backdrop {
+    top: var(--stage-top);
+    right: var(--stage-right);
+    bottom: var(--stage-bottom);
+    left: var(--stage-left);
+    border-radius: var(--stage-radius);
+    min-height: 0;
+    overscroll-behavior: contain;
+  }
+
+  html[data-mobile-platform="true"] .aether-modal-backdrop {
+    padding: max(12px, env(safe-area-inset-top, 0px))
+      max(12px, env(safe-area-inset-right, 0px))
+      max(12px, env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px));
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    height: var(--app-viewport-height, 100vh);
+    /* Android WebViews can crash while compositing a blurred fixed backdrop
+       over a live terminal canvas. The solid overlay keeps the modal legible
+       without requiring a GPU filter context. */
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Keep overflowing modals top-reachable while centering shorter modals vertically */
+  html[data-mobile-platform="true"] .aether-modal-backdrop > * {
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+
+  /* Clean Frameless Desktop Window Canvas */
+  .aether-window {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-window);
+    background: var(--bg-canvas);
+    box-shadow: inset 0 0 0 1px var(--border-window);
+    overflow: hidden;
+    animation: startupWindowEnter 180ms ease-out;
+  }
+
+  html[data-mobile-platform="true"] .aether-desktop-stage {
+    padding: 0;
+  }
+
+  html[data-mobile-platform="true"] .aether-window {
+    border-radius: 0;
+    box-shadow: none;
+    min-height: var(--app-viewport-height, 100vh);
+    height: var(--app-viewport-height, 100vh);
+  }
+
+  .mobile-dock-safe {
+    padding-bottom: max(var(--mobile-dock-space), 1.5rem);
+  }
+
+  html[data-mobile-platform="true"] .mobile-dock-safe {
+    padding-bottom: max(var(--mobile-dock-space), 1.5rem) !important;
+  }
+
+  .aether-desktop-stage[data-framed="true"] .aether-window {
+    box-shadow: var(--shadow-window);
+  }
+
+  .aether-desktop-stage[data-maximized="true"] .aether-window {
+    border-radius: 0;
+  }
+
+  /* Optional DIY Custom Background Layer */
+  .aether-diy-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .aether-layer {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ========================================================================
+     TRUE LIQUID GLASS LAYER (Floating Navigation, Docks, Modals, Active Pills)
+     Uses real SDF Convex-Bezel SVG <feDisplacementMap> refraction + blur
+     ======================================================================== */
+
+  /* Edge-to-Edge Docked Desktop Sidebar */
+  .liquid-sidebar {
+    position: relative;
+    isolation: isolate;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border-subtle);
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+  }
+
+  /* Keep the main grid and terminal at their final width throughout the transition. */
+  @media (prefers-reduced-motion: no-preference) {
+    .liquid-sidebar[data-collapsed="false"] > div {
+      animation: sidebarExpand 160ms ease-out;
+    }
+
+    .liquid-sidebar[data-collapsed="true"] > div {
+      animation: sidebarCollapse 140ms ease-out;
+    }
+  }
+
+  /* Crisp Docked Edge-to-Edge Bottom Navigation (Mobile / Narrow Viewport) */
+  .liquid-dock {
+    position: fixed;
+    background: var(--bg-dock);
+    border-top: 1px solid var(--border-subtle);
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+  }
+
+  /* Android WebViews stay sharp with solid docked surfaces; disable any legacy blur layers. */
+  html[data-mobile-platform="true"] .liquid-sidebar,
+  html[data-mobile-platform="true"] .glass-shell,
+  html[data-mobile-platform="true"] .liquid-popover,
+  html[data-mobile-platform="true"] .surface-elevated {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* Translucent Toolbar / Drawer Shell */
+  .glass-shell {
+    background: var(--bg-sidebar);
+  }
+
+  .titlebar-tab {
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+  }
+
+  .titlebar-tab:hover {
+    background: var(--bg-surface-hover);
+  }
+
+  .titlebar-tab[data-active="true"] {
+    color: var(--text-primary);
+    background: var(--bg-tab-active);
+    border-color: var(--border-default);
+  }
+
+  /* Active Pill */
+  .liquid-pill-inner {
+    position: relative;
+    background: var(--bg-tab-active);
+    border: 1px solid var(--border-default);
+  }
+
+  .mobile-dock-item-active {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--text-primary);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Clean Bordered Content Panels */
+  .surface-card {
+    position: relative;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    box-shadow: none;
+    overflow: hidden;
+    transition: border-color 160ms ease, background 160ms ease;
+  }
+
+  .theme-choice {
+    --choice-outline: transparent;
+    display: block;
+    position: relative;
+    min-width: 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--text-secondary);
+  }
+
+  .theme-preview {
+    display: flex;
+    gap: 12px;
+    padding: 10px 12px 10px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: 11px;
+    box-shadow: inset 0 0 0 1px var(--border-default);
+    outline: 2px solid var(--choice-outline);
+    outline-offset: 2px;
+    transition: outline-color 150ms ease;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .theme-check {
+    margin-left: auto;
+    width: 17px;
+    height: 17px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+  }
+
+  .theme-choice:hover {
+    --choice-outline: var(--border-strong);
+  }
+
+  .theme-choice:has(:checked) {
+    --choice-outline: var(--accent);
+    color: var(--text-primary);
+  }
+
+  .theme-choice:has(:checked) .theme-check {
+    background: color-mix(in srgb, var(--accent) 78%, var(--text-primary));
+    border-color: transparent;
+    color: var(--text-inverse);
+  }
+
+  .theme-choice:has(:focus-visible) {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 5px;
+  }
+
+  .desktop-icon-choice {
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    transition:
+      border-color 150ms ease,
+      background 150ms ease;
+  }
+
+  .desktop-icon-choice:hover {
+    border-color: var(--border-strong);
+  }
+
+  .desktop-icon-choice[data-selected="true"] {
+    border-color: var(--accent-border);
+    background: color-mix(in srgb, var(--accent) 10%, var(--bg-surface));
+  }
+
+  /* Elevated Modal / Alert / Toast Sheet */
+  .surface-elevated {
+    position: relative;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+    overflow: hidden;
+  }
+
+  /* Portaled Floating Popover (GlassSelect dropdowns & menus) */
+  .liquid-popover {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-float);
+    overflow: hidden;
+  }
+
+  .aether-context-menu {
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-float);
+    overflow: hidden;
+  }
+
+  .terminal-toolbar .liquid-popover {
+    max-width: calc(100cqw - 16px);
+    background-color: var(--bg-surface-solid);
+  }
+
+  /* Custom GlassSelect Trigger */
+  .aether-select-trigger {
+    background: var(--bg-input);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    outline: none;
+    cursor: pointer;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  }
+
+  .aether-select-trigger:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: var(--bg-surface-hover);
+  }
+
+  .aether-select-trigger:focus-visible,
+  .aether-select-trigger[data-open="true"] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  /* Custom Liquid Glass Checkbox */
+  .aether-checkbox-box {
+    background: var(--control-well-bg);
+    border: 1px solid var(--border-strong);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
+  }
+
+  .group:hover .aether-checkbox-box[data-checked="false"] {
+    border-color: var(--accent);
+  }
+
+  .aether-checkbox-box[data-checked="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* Custom Switch */
+  .aether-switch {
+    background: var(--control-track-bg);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .aether-switch[data-checked="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .aether-switch-thumb {
+    background: var(--control-thumb-bg);
+    box-shadow: var(--control-thumb-shadow);
+    transform: translateX(0);
+  }
+
+  .aether-switch[data-checked="true"] .aether-switch-thumb {
+    transform: translateX(18px);
+  }
+
+  .aether-switch:active:not(:disabled) .aether-switch-thumb {
+    width: 21px;
+  }
+
+  .aether-switch[data-checked="true"]:active:not(:disabled) .aether-switch-thumb {
+    transform: translateX(15px);
+  }
+
+  /* Custom Capsule Slider */
+  .aether-slider-track {
+    background: var(--control-track-bg);
+  }
+
+  .aether-slider-fill {
+    background: var(--accent);
+  }
+
+  .aether-slider-thumb {
+    width: 22px;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--control-thumb-bg);
+    box-shadow: var(--control-thumb-shadow);
+    transform: translate(-50%, -50%);
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 160ms ease, width 160ms ease;
+  }
+
+  .aether-slider:hover .aether-slider-thumb,
+  .aether-slider:focus-visible .aether-slider-thumb {
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow:
+      var(--control-thumb-shadow),
+      0 0 0 4px var(--accent-soft);
+  }
+
+  .aether-slider[data-dragging="true"] .aether-slider-thumb {
+    width: 26px;
+    transform: translate(-50%, -50%) scale(1.12);
+    box-shadow:
+      0 4px 14px rgba(0, 0, 0, 0.38),
+      0 0 0 4px var(--accent-soft),
+      inset 0 1px 0 rgba(255, 255, 255, 1);
+  }
+
+  /* Zero-transform input overlay icon/action containers (work identically across Web & older Android WebViews) */
+  .aether-input-icon {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .aether-input-end {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Crisp Inputs */
+  .aether-input {
+    display: block;
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text-primary);
+    outline: none;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  }
+
+  .aether-input:hover {
+    border-color: var(--border-strong);
+  }
+
+  .aether-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .aether-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .aether-input[type="search"] {
+    -webkit-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .aether-input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+
+  /* Strip ugly native browser number spin arrows */
+  .aether-input[type="number"]::-webkit-inner-spin-button,
+  .aether-input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .aether-input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  /* Tactile Buttons */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7.5px 15px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    color: #ffffff;
+    background: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 85%, #000000 15%);
+    cursor: pointer;
+    transition: background 150ms ease, filter 150ms ease, opacity 140ms ease;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: scale(0.975);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6.5px 11px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease, transform 120ms ease;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--bg-surface-hover);
+    color: var(--text-primary);
+  }
+
+  .btn-ghost:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .btn-ghost:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn-subtle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    background: var(--glass-pill-bg);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: border-color 150ms ease, transform 130ms ease;
+  }
+
+  .btn-subtle:hover:not(:disabled) {
+    border-color: var(--border-strong);
+  }
+
+  .btn-subtle:active:not(:disabled) {
+    transform: scale(0.975);
+  }
+
+  .btn-subtle:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--status-danger);
+    background: var(--status-danger-soft);
+    border: 1px solid rgba(251, 113, 133, 0.24);
+    cursor: pointer;
+    transition: border-color 150ms ease;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    border-color: rgba(251, 113, 133, 0.48);
+  }
+
+  .btn-danger:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn-danger-solid {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 15px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    color: #ffffff;
+    background: #e11d48;
+    border: 1px solid #be123c;
+    cursor: pointer;
+    transition: filter 150ms ease, opacity 140ms ease;
+  }
+
+  .btn-danger-solid:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+
+  .btn-danger-solid:active:not(:disabled) {
+    transform: scale(0.975);
+  }
+
+  /* Calm soft-accent card connect button that illuminates cleanly on card hover */
+  .host-connect-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+
+  .group:hover .host-connect-btn,
+  .host-connect-btn:hover {
+    color: #ffffff;
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .host-connect-btn:active {
+    transform: scale(0.96);
+  }
+}
+
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Ultra-slim macOS-style Floating Inset Scrollbars (never thick, never cut rounded corners) */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 8px 0;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  min-height: 28px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+  border-width: 1px;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* xterm.js v6 Clean Integration & Ultra-Slim Rounded Scrollbar */
+.xterm {
+  padding: 12px 14px;
+  height: 100%;
+}
+
+.xterm-viewport {
+  background-color: transparent !important;
+  overflow-y: auto !important;
+}
+
+.xterm-screen {
+  width: 100% !important;
+}
+
+.xterm .xterm-scrollable-element > .scrollbar.vertical {
+  width: 7px !important;
+  right: 3px !important;
+  top: 6px !important;
+  bottom: 6px !important;
+  background: transparent !important;
+}
+
+.xterm .xterm-scrollable-element > .scrollbar.vertical > .slider {
+  width: 3.5px !important;
+  left: 1.75px !important;
+  border-radius: 999px !important;
+  background: var(--scrollbar-thumb) !important;
+  transition: width 140ms ease, left 140ms ease, background 140ms ease !important;
+}
+
+.xterm .xterm-scrollable-element > .scrollbar.vertical:hover > .slider,
+.xterm .xterm-scrollable-element > .scrollbar.vertical > .slider.active {
+  width: 5.5px !important;
+  left: 0.75px !important;
+  background: var(--scrollbar-thumb-hover) !important;
+}
+
+.xterm .xterm-scrollable-element > .scrollbar.horizontal {
+  height: 7px !important;
+  bottom: 2px !important;
+  background: transparent !important;
+}
+
+.xterm .xterm-scrollable-element > .scrollbar.horizontal > .slider {
+  height: 3.5px !important;
+  top: 1.75px !important;
+  border-radius: 999px !important;
+  background: var(--scrollbar-thumb) !important;
+}
+
+.xterm .xterm-scrollable-element > .shadow {
+  display: none !important;
+}
+
+/* Spring Micro-Animations & Startup Choreography */
+@keyframes startupWindowEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes startupGridReveal {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes startupStageCorners {
+  from {
+    opacity: 0;
+    transform: scale(1.09);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes startupFrameDraw {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0.25;
+  }
+  55% {
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.24;
+  }
+}
+
+@keyframes startupEmblemEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.68) rotate(-8deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.05) rotate(1.2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes startupSheenSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-140%) rotate(22deg);
+  }
+  20% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(170%) rotate(22deg);
+  }
+}
+
+@keyframes startupHaloPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.76);
+  }
+  30% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.34);
+  }
+}
+
+@keyframes startupWordmarkTrack {
+  from {
+    opacity: 0;
+    letter-spacing: 0.16em;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: -0.025em;
+    transform: translateY(0);
+  }
+}
+
+@keyframes startupWordmarkEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes startupTypedReveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes startupCursorBlink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0.12;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes startupProgressSweep {
+  0% {
+    transform: scaleX(0.04);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scaleX(0.86);
+    opacity: 1;
+  }
+}
+
+@keyframes startupProgressComplete {
+  from {
+    transform: scaleX(0.86);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes startupShellReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.986);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.startup-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--bg-canvas);
+  transition:
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.startup-curtain[data-phase="exiting"] {
+  opacity: 0;
+  transform: scale(1.036);
+  pointer-events: none;
+}
+
+.startup-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 45%,
+    color-mix(in srgb, var(--accent) 16%, transparent) 0%,
+    transparent 58%
+  );
+}
+
+.startup-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.34;
+  background-image:
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(circle at 50% 48%, #000 0%, transparent 62%);
+  mask-image: radial-gradient(circle at 50% 48%, #000 0%, transparent 62%);
+  animation: startupGridReveal 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.startup-stage {
+  min-width: 268px;
+  animation: startupStageCorners 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.startup-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--border-strong);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.startup-corner-tl {
+  top: 0;
+  left: 0;
+  border-top: 1.5px solid var(--border-strong);
+  border-left: 1.5px solid var(--border-strong);
+  border-top-left-radius: 4px;
+}
+
+.startup-corner-tr {
+  top: 0;
+  right: 0;
+  border-top: 1.5px solid var(--border-strong);
+  border-right: 1.5px solid var(--border-strong);
+  border-top-right-radius: 4px;
+}
+
+.startup-corner-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom: 1.5px solid var(--border-strong);
+  border-left: 1.5px solid var(--border-strong);
+  border-bottom-left-radius: 4px;
+}
+
+.startup-corner-br {
+  bottom: 0;
+  right: 0;
+  border-bottom: 1.5px solid var(--border-strong);
+  border-right: 1.5px solid var(--border-strong);
+  border-bottom-right-radius: 4px;
+}
+
+.startup-halo {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  border: 1px solid var(--accent-border);
+  animation: startupHaloPulse 900ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
+}
+
+.startup-frame-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.startup-frame-stroke {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: startupFrameDraw 680ms cubic-bezier(0.22, 1, 0.36, 1) 60ms forwards;
+}
+
+.startup-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: startupEmblemEnter 620ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.startup-sheen {
+  position: absolute;
+  top: -35%;
+  bottom: -35%;
+  left: 0;
+  width: 44%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.56)) 50%,
+    transparent 100%
+  );
+  animation: startupSheenSweep 640ms cubic-bezier(0.22, 1, 0.36, 1) 620ms both;
+}
+
+.startup-wordmark {
+  animation: startupWordmarkTrack 560ms cubic-bezier(0.22, 1, 0.36, 1) 340ms both;
+}
+
+.startup-prompt-pill {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  animation: startupWordmarkEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) 480ms both;
+}
+
+.startup-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--status-success);
+  box-shadow: 0 0 8px var(--status-success);
+}
+
+.startup-typed {
+  display: inline-block;
+  white-space: nowrap;
+  animation: startupTypedReveal 560ms steps(21, end) 520ms both;
+}
+
+.startup-cursor {
+  width: 6px;
+  height: 12px;
+  border-radius: 1.5px;
+  background: var(--accent);
+  animation: startupCursorBlink 460ms ease-in-out 560ms 3 both;
+}
+
+.startup-tagline {
+  animation: startupWordmarkEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) 660ms both;
+}
+
+.startup-track {
+  background: var(--border-subtle);
+  animation: startupWordmarkEnter 320ms ease-out 540ms both;
+}
+
+.startup-bar {
+  background: var(--accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent);
+  transform-origin: left center;
+  animation: startupProgressSweep 920ms cubic-bezier(0.22, 1, 0.36, 1) 560ms both;
+}
+
+.startup-bar[data-ready="true"] {
+  animation: startupProgressComplete 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.startup-shell-revealed {
+  animation: startupShellReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+
+@keyframes sidebarExpand {
+  from { opacity: 0.65; transform: translateX(-8px); }
+}
+
+@keyframes sidebarCollapse {
+  from { opacity: 0.75; transform: translateX(4px); }
+}
+
+@keyframes glassEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popoverEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-enter {
+  animation: glassEnter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-popover {
+  animation: popoverEnter 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Smooth Ping-Pong Auto-Scroll Marquee for Overflowing Long Info Pills */
+@keyframes aetherMarqueePingPong {
+  0%,
+  16% {
+    transform: translateX(0);
+  }
+  46%,
+  64% {
+    transform: translateX(var(--marquee-shift, 0px));
+  }
+  92%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.aether-marquee-active {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #000 calc(100% - 14px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #000 calc(100% - 14px),
+    transparent 100%
+  );
+}
+
+.aether-marquee-active .aether-marquee-track {
+  animation: aetherMarqueePingPong var(--marquee-duration, 10s) ease-in-out infinite;
+}
+
+.aether-marquee-active:hover .aether-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Hover-triggered marquee: stays crisp & readable at rest (shows clean prefix), glides smoothly on card hover */
+.aether-marquee-hover .aether-marquee-track {
+  animation: none;
+}
+
+.group:hover .aether-marquee-hover.aether-marquee-active .aether-marquee-track,
+.aether-marquee-hover.aether-marquee-active:hover .aether-marquee-track {
+  animation: aetherMarqueePingPong var(--marquee-duration, 9s) ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aether-window,
+  .startup-grid,
+  .startup-stage,
+  .startup-frame-stroke,
+  .startup-halo,
+  .startup-emblem,
+  .startup-sheen,
+  .startup-wordmark,
+  .startup-prompt-pill,
+  .startup-typed,
+  .startup-cursor,
+  .startup-tagline,
+  .startup-track,
+  .startup-bar,
+  .startup-shell-revealed,
+  .animate-enter,
+  .animate-popover,
+  .aether-marquee-active .aether-marquee-track {
+    animation: none !important;
+  }
+
+  .startup-typed {
+    clip-path: none !important;
+  }
+
+  .startup-curtain {
+    transform: none !important;
+    transition: opacity 140ms ease;
+  }
+}
+
+/* Drag Region Helper for Frameless Titlebar */
+[data-tauri-drag-region] {
+  -webkit-app-region: drag;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}

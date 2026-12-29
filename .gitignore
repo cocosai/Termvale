@@ -1,0 +1,63 @@
+# 依赖与前端构建缓存
+/node_modules/
+/dist/
+/.vite/
+/coverage/
+*.local
+
+# Rust / Tauri 构建目录
+/target/
+/src-tauri/target/
+/src-tauri/gen/
+**/*.rs.bk
+
+# Android / Gradle 生成物与本机配置
+**/.gradle/
+**/build/
+**/.cxx/
+**/.externalNativeBuild/
+local.properties
+*.apk
+*.aab
+*.idsig
+*.apks
+
+# 本地打包产物、演示视频和测试截图
+/output/
+/playwright-report/
+/test-results/
+/.playwright-cli/
+
+# 环境变量、密钥、证书与签名文件
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+*.aether
+
+# 本地数据库、日志、临时文件和备份
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.tmp
+*.temp
+*.bak
+*.old
+*.orig
+
+# 操作系统与编辑器文件
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo

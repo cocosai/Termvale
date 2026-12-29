@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+
+      <defs>
+        <linearGradient id="ic-layers-d-lbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1d232c"/><stop offset="100%" stop-color="#12161d"/></linearGradient>
+        <mask id="ic-layers-d-topcut">
+          <rect x="0" y="0" width="256" height="256" fill="#ffffff"/>
+          <rect x="20.5" y="32.5" width="215" height="205" rx="47.5" fill="#000000"/>
+        </mask>
+      </defs>
+      <rect x="52" y="16" width="152" height="58" rx="18" fill="#1f2732" stroke="#344152" stroke-width="2.5"/>
+      <rect x="52" y="16" width="152" height="58" rx="18" fill="#6c72ff" fill-opacity="0.30" stroke="#6c72ff" stroke-opacity="0.45" stroke-width="2.5"/>
+
+      <rect x="22" y="34" width="212" height="202" rx="46" fill="url(#ic-layers-d-lbg)" stroke="#303a47" stroke-width="3"/>
+      <rect x="25" y="37" width="206" height="196" rx="43" fill="none" stroke="#2b3542" stroke-width="1.5" opacity="0.6"/>
+      <path d="M 74 96 L 122 135 L 74 174" fill="none" stroke="#f1f5f9" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="134" y="158" width="52" height="18" rx="4" fill="#6c72ff"/></svg>

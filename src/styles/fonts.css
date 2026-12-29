@@ -1,0 +1,166 @@
+/* ==========================================================================
+   Termvale Bundled Offline Developer Monospace Font Suite (WOFF2)
+   100% self-hosted inside the desktop binary — works identically on every OS
+   with zero external network requests and zero fallback to identical Consolas.
+   ========================================================================== */
+
+/* 1. JetBrains Mono (Variable 100..800) */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 800;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: italic;
+  font-display: block;
+  font-weight: 100 800;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-italic.woff2")
+    format("woff2-variations");
+}
+
+/* 2. Fira Code (Variable 300..700 — Iconic programming ligatures) */
+@font-face {
+  font-family: "Fira Code";
+  font-style: normal;
+  font-display: block;
+  font-weight: 300 700;
+  src: url("@fontsource-variable/fira-code/files/fira-code-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
+/* 3. Source Code Pro (Variable 200..900) */
+@font-face {
+  font-family: "Source Code Pro";
+  font-style: normal;
+  font-display: block;
+  font-weight: 200 900;
+  src: url("@fontsource-variable/source-code-pro/files/source-code-pro-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-style: italic;
+  font-display: block;
+  font-weight: 200 900;
+  src: url("@fontsource-variable/source-code-pro/files/source-code-pro-latin-wght-italic.woff2")
+    format("woff2-variations");
+}
+
+/* 4. IBM Plex Mono (300 / 400 / 500 / 600 / 700) */
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 300;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-300-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 400;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 500;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 600;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 700;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2")
+    format("woff2");
+}
+
+/* 5. Roboto Mono (Variable 100..700) */
+@font-face {
+  font-family: "Roboto Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 700;
+  src: url("@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Roboto Mono";
+  font-style: italic;
+  font-display: block;
+  font-weight: 100 700;
+  src: url("@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-italic.woff2")
+    format("woff2-variations");
+}
+
+/* 6. Inconsolata (Variable 200..900 — Condensed high-density classic) */
+@font-face {
+  font-family: "Inconsolata";
+  font-style: normal;
+  font-display: block;
+  font-weight: 200 900;
+  src: url("@fontsource-variable/inconsolata/files/inconsolata-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
+/* 7. Ubuntu Mono (400 / 700 — Iconic Linux terminal proportions) */
+@font-face {
+  font-family: "Ubuntu Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 400;
+  src: url("@fontsource/ubuntu-mono/files/ubuntu-mono-latin-400-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Ubuntu Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 700;
+  src: url("@fontsource/ubuntu-mono/files/ubuntu-mono-latin-700-normal.woff2")
+    format("woff2");
+}
+
+/* 8. Space Mono (400 / 700 — Editorial sci-fi geometric terminal) */
+@font-face {
+  font-family: "Space Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 400;
+  src: url("@fontsource/space-mono/files/space-mono-latin-400-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Space Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 700;
+  src: url("@fontsource/space-mono/files/space-mono-latin-700-normal.woff2")
+    format("woff2");
+}
