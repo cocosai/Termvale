@@ -6,9 +6,12 @@ Cross-platform SSH terminal, dual-pane SFTP manager, and live server monitor bui
 
 ![Termvale system monitor](docs/images/desktop-monitor.png)
 
-Promotional videos and packaged binaries are kept in the local `output/` directory. That directory is ignored by `.gitignore`, while the repository keeps product screenshots that render directly on GitHub.
+## Download
 
----
+- [Windows x64 installer](https://github.com/cocosai/Termvale/releases/latest/download/Termvale-Windows-x64-Setup.exe)
+- [Windows x64 portable](https://github.com/cocosai/Termvale/releases/latest/download/Termvale-Windows-x64.zip)
+- [Android arm64 APK](https://github.com/cocosai/Termvale/releases/latest/download/Termvale-Android-arm64-release.apk)
+- [Release notes](https://github.com/cocosai/Termvale/releases/latest)
 
 ## Features
 
@@ -19,31 +22,47 @@ Promotional videos and packaged binaries are kept in the local `output/` directo
 - **Vault & Security**: SSH key generation/import (`Ed25519`, `ECDSA`, `RSA`), TOFU host-key verification, **AES-256-GCM** credential storage (DPAPI-protected key seed on Windows), and **Argon2id + AES-256-GCM** `.aether` encrypted backups.
 - **UI & Mobile Adaptation**: Dark/Light polarity sync, 5 theme-reactive desktop/taskbar icon styles, 1:1 scaled custom wallpapers, launch choreography, Android edge-to-edge safe-area insets, and mobile extra-keys bar.
 
----
-
 ## Screenshots
 
 ### Desktop (`Windows x64`)
 
-| Terminal & Syntax Highlighting | Dual-Pane SFTP |
-| --- | --- |
-| ![Termvale terminal workspace](docs/images/desktop-terminal.png) | ![Termvale SFTP workspace](docs/images/desktop-sftp.png) |
+#### Terminal & Syntax Highlighting
 
-| Live System Monitor | Porcelain Light Hosts |
-| --- | --- |
-| ![Termvale system monitor](docs/images/desktop-monitor.png) | ![Termvale light hosts inventory](docs/images/desktop-hosts-light.png) |
+![Termvale terminal workspace](docs/images/desktop-terminal.png)
 
-| Terminal Palettes & Fonts | Appearance & Theme Sync |
-| --- | --- |
-| ![Termvale terminal styling](docs/images/desktop-terminal-syntax.png) | ![Termvale appearance settings](docs/images/desktop-appearance-icons.png) |
+#### Dual-Pane SFTP
+
+![Termvale SFTP workspace](docs/images/desktop-sftp.png)
+
+#### Porcelain Light Theme
+
+![Termvale light hosts inventory](docs/images/desktop-hosts-light.png)
+
+#### Terminal Palettes & Fonts
+
+![Termvale terminal styling](docs/images/desktop-terminal-syntax.png)
+
+#### Appearance & Theme Sync
+
+![Termvale appearance settings](docs/images/desktop-appearance-icons.png)
 
 ### Mobile & Android (`arm64`)
 
-| Mobile Terminal | Mobile SFTP | Mobile Monitor | Android APK |
-| --- | --- | --- | --- |
-| ![Termvale mobile terminal](docs/images/mobile-terminal.png) | ![Termvale mobile SFTP](docs/images/mobile-sftp.png) | ![Termvale mobile monitor](docs/images/mobile-monitor.png) | ![Termvale Android APK](docs/images/mobile-android-apk.png) |
+#### Terminal
 
----
+<img src="docs/images/mobile-terminal.png" alt="Termvale mobile terminal" width="320">
+
+#### SFTP
+
+<img src="docs/images/mobile-sftp.png" alt="Termvale mobile SFTP" width="320">
+
+#### Live System Monitor
+
+<img src="docs/images/mobile-monitor.png" alt="Termvale mobile monitor" width="320">
+
+#### Android App
+
+<img src="docs/images/mobile-android-apk.png" alt="Termvale Android app" width="320">
 
 ## Build & Artifacts
 
@@ -55,29 +74,14 @@ pnpm tauri:dev                  # Desktop dev mode
 pnpm dev                        # Browser UI preview (http://127.0.0.1:1420/)
 pnpm tauri:build                # Windows release executable + NSIS installer
 powershell -ExecutionPolicy Bypass -File scripts/package-windows.ps1  # Package output/
-pnpm tauri android init         # First Android build or after removing src-tauri/gen
+pnpm tauri android init         # First Android build
 pnpm tauri android build --apk --target aarch64
-pnpm test
-pnpm build
-cargo test -p aether-core
 ```
 
-Generated installers, portable binaries, and release-signed Android builds are placed under `output/` (`Termvale-Windows-x64-Setup.exe`, `Termvale-Windows-x64.zip`, `Termvale-Windows-x64/Termvale.exe`, `Termvale-Android-arm64-release.apk`).
-
----
-
-## Public Repository & Security
-
-- Create the first GitHub repository as an **empty repository**. Do not auto-create a README, `.gitignore`, or license because this project already contains them.
-- `output/`, `dist/`, `target/`, `node_modules/`, and `.playwright-cli/` are local development or packaging directories and are ignored.
-- `.env*`, SSH private keys, certificates, `.aether` encrypted backups, local databases, and logs are excluded. Use `.env.example` for a template without real values.
-- The Android release build is signed with a dedicated release keystore. Keep the keystore and passwords outside Git; losing the keystore prevents future updates to the same Android application.
-- Upload Windows installers, portable builds, and Android APKs as GitHub Release assets instead of committing them to Git history.
-
----
+The Windows packaging script writes the installer and portable ZIP to `output/`. Android APKs are generated under `src-tauri/gen/android/app/build/outputs/apk/`; configure release signing before distributing a build.
 
 ## Security & Licenses
 
 - Local state (`dev.aetherterm.app`) encrypts secrets with **AES-256-GCM** (DPAPI-sealed on Windows); `.aether` backups use **Argon2id + AES-256-GCM**.
-- Bundled offline Geo-IP database `crates/aether-core/src/monitor/server-country.mmdb` (`SHA-256: 1de258eb91ef9a80f702a3aebde49aa6a0c91722847c06b55ecd46964785c279`) is licensed under [PDDL 1.0](https://opendatacommons.org/licenses/pddl/1-0/) from [sapics/ip-location-db](https://github.com/sapics/ip-location-db).
+- The bundled offline Geo-IP database comes from [sapics/ip-location-db](https://github.com/sapics/ip-location-db) and is licensed under [PDDL 1.0](https://opendatacommons.org/licenses/pddl/1-0/).
 - Source code is licensed under the [MIT License](LICENSE).
